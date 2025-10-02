@@ -25,12 +25,18 @@ interface VehicleImage {
   interior: string;
   other: string;
 }
+interface bookingTypePrices {
+  type: string;
+  price: number;
+}
 interface Pricing {
   dailyRate: {
     value: number;
     currency: string | null;
   };
+  bookingTypePrices: bookingTypePrices[];
   extraHoursFee: number;
+  airportPickupFee?: number;
 }
 interface TripSettings {
   provideDriver: boolean;
@@ -159,7 +165,6 @@ function ExplorePageLayout() {
   const latitude = searchParams.get("latitude");
   const longitude = searchParams.get("longitude");
   const page = searchParams.get("page") || "1";
-
   const queryKeyParams = {
     ...filters,
     fromDate,
@@ -433,6 +438,9 @@ function ExplorePageLayout() {
                         icon: Icons.ic_seat ?? <></>,
                       },
                     ]}
+                    bookingType={bookingType ?? undefined}
+                    bookingTypePrices={vehicle.pricing.bookingTypePrices}
+                    airportPickupFee={vehicle.pricing.airportPickupFee}
                   />
                 ))}
               </div>

@@ -44,7 +44,7 @@ const CustomDropdown: FC<CustomDropdownProps> = ({
       THREE_HOURS: "3 Hours",
       SIX_HOURS: "6 Hours",
       TWELVE_HOURS: "12 Hours",
-      AIRPORT_PICKUP: "Airport Transfers",
+      AIRPORT_PICKUP: "Airport Pickup",
       SedanElectric: "Sedan (Electric)",
       SUVElectric: "SUV (Electric)",
       MidsizeSUV: "Mid size SUV",
@@ -258,7 +258,7 @@ const SearchBarContent = () => {
       longitude: longitude ? String(longitude) : "",
       fromDate: formatDate(fromDate),
       untilDate: formatDate(untilDate),
-      type:category,
+      type: category,
     };
 
     const queryParams = new URLSearchParams();

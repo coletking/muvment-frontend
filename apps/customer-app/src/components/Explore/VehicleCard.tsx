@@ -32,6 +32,12 @@ type Props = {
   untilDate?: string;
   fromTime?: string;
   untilTime?: string;
+  bookingType?: string;
+  bookingTypePrices?: Array<{
+    type: string;
+    price: number;
+  }>;
+  airportPickupFee?: number;
 };
 
 const ExploreVehicleCard = ({
@@ -50,6 +56,9 @@ const ExploreVehicleCard = ({
   untilDate,
   fromTime,
   untilTime,
+  bookingType,
+  bookingTypePrices,
+  airportPickupFee,
 }: Props) => {
   const {
     isVehicleFavorited,
@@ -75,6 +84,30 @@ const ExploreVehicleCard = ({
     } catch (error) {
       console.error("Error toggling favorite:", error);
     }
+  };
+
+  const getDisplayPrice = () => {
+    if (bookingType && bookingTypePrices) {
+      const bookingTypePrice = bookingTypePrices.find(
+        (bt) => bt.type === bookingType
+      );
+      return bookingTypePrice ? bookingTypePrice.price : dailyPrice;
+    }
+    return dailyPrice;
+  };
+
+  const getDisplayLabel = () => {
+    if (bookingType) {
+      const labels: { [key: string]: string } = {
+        AN_HOUR: "1 Hour",
+        THREE_HOURS: "3 Hours",
+        SIX_HOURS: "6 Hours",
+        TWELVE_HOURS: "12 Hours",
+        TWENTY_FOUR_HOURS: "24 Hours",
+      };
+      return labels[bookingType] || "Daily";
+    }
+    return "Daily";
   };
 
   return (
@@ -154,14 +187,14 @@ const ExploreVehicleCard = ({
         >
           <Link
             href={`/vehicle/details/${vehicleId}${
-              fromDate || fromTime || untilDate || untilTime
+              fromDate || fromTime || untilDate || untilTime || bookingType
                 ? // || bookingType
                   `?${[
                     fromDate && `startDate=${fromDate}`,
                     fromTime && `startTime=${fromTime}`,
                     untilDate && `endDate=${untilDate}`,
                     untilTime && `endTime=${untilTime}`,
-                    // bookingType && `bookingType=${bookingType}`,
+                    bookingType && `bookingType=${bookingType}`,
                   ]
                     .filter(Boolean)
                     .join("&")}`
@@ -197,22 +230,70 @@ const ExploreVehicleCard = ({
                   showAllFilters && "2xl:divide-x 2xl:divide-grey-200"
                 )}
               >
-                <div className={isDisplayList ? "pr-2 sm:pr-4" : ""}>
-                  {isDisplayList && (
-                    <p className="text-xs sm:text-sm lg:text-base text-grey-500 font-medium">
-                      Daily
-                    </p>
+                <div
+                  className={cn(
+                    isDisplayList
+                      ? "flex items-center divide-x divide-grey-200 gap-2 sm:gap-4"
+                      : "flex flex-col gap-1",
+                    showAllFilters && "2xl:divide-x 2xl:divide-grey-200"
                   )}
-                  <p className="text-base sm:text-lg lg:text-xl 3xl:text-2xl font-bold text-grey-800 whitespace-nowrap">
-                    {currency} {formatNumberWithCommas(dailyPrice)}
-                    {!isDisplayList && (
-                      <span className="ml-1 text-xs sm:text-sm text-grey-500 font-normal">
-                        /day
-                      </span>
+                >
+                  {bookingType !== "AIRPORT_PICKUP" && (
+                    <div className={isDisplayList ? "pr-2 sm:pr-4" : ""}>
+                      {isDisplayList && (
+                        <p className="text-xs sm:text-sm lg:text-base text-grey-500 font-medium">
+                          {getDisplayLabel()}
+                        </p>
+                      )}
+                      <p className="text-base sm:text-lg lg:text-xl 3xl:text-2xl font-bold text-grey-800 whitespace-nowrap">
+                        {currency} {formatNumberWithCommas(getDisplayPrice())}
+                        {!isDisplayList && (
+                          <span className="ml-1 text-xs sm:text-sm text-grey-500 font-normal">
+                            /
+                            {bookingType
+                              ? getDisplayLabel().toLowerCase()
+                              : "day"}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                  )}
+
+                  {bookingType === "AIRPORT_PICKUP" && airportPickupFee && (
+                    <div className={isDisplayList ? "pl-2 sm:pl-4" : ""}>
+                      {isDisplayList && (
+                        <p className="text-xs sm:text-sm lg:text-base text-grey-500 font-medium">
+                          Airport Pickup
+                        </p>
+                      )}
+                      <p className="text-base sm:text-lg lg:text-xl 3xl:text-2xl font-bold text-grey-800 whitespace-nowrap">
+                        {currency} {formatNumberWithCommas(airportPickupFee)}
+                        {!isDisplayList && (
+                          <span className="ml-1 text-xs sm:text-sm text-grey-500 font-normal">
+                            /pickup
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                  )}
+
+                  <div className={isDisplayList ? "pl-2 sm:pl-4" : ""}>
+                    {isDisplayList && (
+                      <p className="text-xs sm:text-sm lg:text-base text-grey-500 font-medium">
+                        Extra Hours
+                      </p>
                     )}
-                  </p>
+                    <p className="text-base sm:text-lg lg:text-xl 3xl:text-2xl font-bold text-grey-800 whitespace-nowrap">
+                      {currency} {formatNumberWithCommas(extraHoursFee)}
+                      {!isDisplayList && (
+                        <span className="ml-1 text-xs sm:text-sm text-grey-500 font-normal">
+                          /extra hour
+                        </span>
+                      )}
+                    </p>
+                  </div>
                 </div>
-                <div className={isDisplayList ? "pl-2 sm:pl-4" : ""}>
+                {/* <div className={isDisplayList ? "pl-2 sm:pl-4" : ""}>
                   {isDisplayList && (
                     <p className="text-xs sm:text-sm lg:text-base text-grey-500 font-medium">
                       Extra Hours
@@ -226,7 +307,7 @@ const ExploreVehicleCard = ({
                       </span>
                     )}
                   </p>
-                </div>
+                </div> */}
               </div>
               <p
                 className={cn(

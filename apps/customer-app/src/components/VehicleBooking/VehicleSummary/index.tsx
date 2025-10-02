@@ -1,12 +1,15 @@
 import cn from "classnames";
 import Link from "next/link";
-import { formatNumberWithCommas, evaluateEndAndStartDate } from "@/utils/functions";
+import {
+  formatNumberWithCommas,
+  evaluateEndAndStartDate,
+} from "@/utils/functions";
 import {
   MappedInformation,
   VehicleInformation,
   VehiclePerksProp,
   VehicleChecks,
-  VehicleCheckResponse
+  VehicleCheckResponse,
 } from "@/utils/types";
 import React, { useState, useEffect } from "react";
 import Button from "@repo/ui/button";
@@ -21,21 +24,20 @@ import { useHttp } from "@/hooks/useHttp";
 
 import { toast } from "react-toastify";
 
-
-
 type Props = {
   vehicle: VehicleInformation | null;
   perks: VehiclePerksProp[];
   vehicleDetails: MappedInformation[];
   vehicleImages: string[];
+  bookingType?: string;
 };
-
 
 export default function VehicleSummary({
   vehicle,
   perks,
   vehicleDetails,
   vehicleImages,
+  bookingType,
 }: Props) {
   const router = useRouter();
   const { user } = useAppSelector((state) => state.user);
@@ -48,61 +50,95 @@ export default function VehicleSummary({
     toggleOpen,
     openTripIds,
     bookingPriceBreakdown,
-    isTripFormsComplete
-  } = useItineraryForm(vehicle)
+    isTripFormsComplete,
+  } = useItineraryForm(vehicle);
 
   useEffect(() => {
-    sessionStorage.removeItem("trips")
-    setTrips([{ id: "trip-0", tripDetails: {} }])
-  }, [])
+    sessionStorage.removeItem("trips");
+    setTrips([{ id: "trip-0", tripDetails: {} }]);
+  }, []);
   const [openBookRideModal, setBookRideModal] = useState<boolean>(false);
   const handleOpenBookRideModal = () => setBookRideModal(!openBookRideModal);
 
-  const [loadingBooking, setLoadingBookings] = useState<boolean>(false)
+  const [loadingBooking, setLoadingBookings] = useState<boolean>(false);
   const http = useHttp();
 
-
   const handleNext = async () => {
-    setLoadingBookings(true)
-
+    setLoadingBookings(true);
 
     const vehicleChecks: VehicleChecks[] = [];
 
     for (let trip of trips) {
-      const tripDetails = trip.tripDetails
+      const tripDetails = trip.tripDetails;
       if (tripDetails) {
-        const { startDateTime, endDateTime } = evaluateEndAndStartDate(tripDetails)
-        vehicleChecks.push({ vehicleId: vehicle?.id || "", startDate: startDateTime, endDate: endDateTime })
+        const { startDateTime, endDateTime } =
+          evaluateEndAndStartDate(tripDetails);
+        vehicleChecks.push({
+          vehicleId: vehicle?.id || "",
+          startDate: startDateTime,
+          endDate: endDateTime,
+        });
       }
     }
 
     try {
-      const vehicleCheckResponse = await http.post<VehicleCheckResponse>("/api/bookings/check-multiple-availability", {
-        vehicleChecks
-      })
+      const vehicleCheckResponse = await http.post<VehicleCheckResponse>(
+        "/api/bookings/check-multiple-availability",
+        {
+          vehicleChecks,
+        }
+      );
       if (!vehicleCheckResponse.tripAvailable) {
         let trips: number[] = [];
-        for (let i = 0; i < vehicleCheckResponse.vehicleAvailability.length; i++) {
+        for (
+          let i = 0;
+          i < vehicleCheckResponse.vehicleAvailability.length;
+          i++
+        ) {
           if (!vehicleCheckResponse.vehicleAvailability[i].isAvailable) {
-            trips.push(i + 1)
+            trips.push(i + 1);
           }
         }
-        toast.error(`Trip ${trips.join(",")} are not available for specified time. Please modify`)
-
+        toast.error(
+          `Trip ${trips.join(",")} are not available for specified time. Please modify`
+        );
       } else {
-        router.push(`/vehicle/booking/${vehicle?.id}`)
+        router.push(`/vehicle/booking/${vehicle?.id}`);
       }
-
-
     } catch (error) {
-      console.log(error)
+      console.log(error);
+    } finally {
+      setLoadingBookings(false);
     }
-    finally {
-      setLoadingBookings(false)
+  };
+
+  const getBookingTypeLabel = (type: string): string => {
+    const labels: { [key: string]: string } = {
+      AN_HOUR: "1 Hour",
+      THREE_HOURS: "3 Hours",
+      SIX_HOURS: "6 Hours",
+      TWELVE_HOURS: "12 Hours",
+      TWENTY_FOUR_HOURS: "24 Hours",
+    };
+    return labels[type] || "Daily (12 hrs)";
+  };
+
+  const getBookingTypePrice = (
+    bookingType: string | undefined,
+    vehicle: VehicleInformation | null
+  ): number => {
+    if (!bookingType || !vehicle?.pricing?.bookingTypePrices) {
+      return vehicle?.pricing?.dailyRate?.value || 0;
     }
 
-  }
+    const bookingPrice = vehicle.pricing.bookingTypePrices.find(
+      (bt) => bt.type === bookingType
+    );
 
+    return bookingPrice
+      ? bookingPrice.price
+      : vehicle?.pricing?.dailyRate?.value || 0;
+  };
 
   return (
     <VehicleDetails
@@ -115,7 +151,6 @@ export default function VehicleSummary({
       <div className="w-full md:min-w-[350px] md:w-1/2 md:border md:border-grey-200 md:rounded-[42px]">
         <div className="space-y-11 md:py-8 md:px-6 divide-y divide-grey-200 text-grey-800 !font-medium text-base 3xl:text-xl">
           <div className="space-y-11">
-
             <div className="space-y-6 ">
               <h1 className="font-bold text-[#1d2739]">Trip Rules & Pricing</h1>
 
@@ -127,30 +162,48 @@ export default function VehicleSummary({
                   />
                 </div>
               </div>
-              <div className=" flex divide-x divide-grey-200">
-                <div className="pr-6">
-                  <PricingTitle text="Daily (12 hrs)" />
-                  <PricingDescription
-                    text={`NGN ${formatNumberWithCommas(
-                      vehicle?.pricing?.dailyRate?.value || 0
-                    )}/trip`}
-                  />
-                </div>
-                <div className="pl-6">
-                  <PricingTitle text="Extra Hours" />
-                  <PricingDescription
-                    text={`NGN ${formatNumberWithCommas(
-                      vehicle?.pricing?.extraHoursFee || 0
-                    )}/hr`}
-                  />
+              <div className="space-y-6">
+                <div className="flex divide-x divide-grey-200">
+                  {bookingType !== "AIRPORT_PICKUP" && (
+                    <div className="pr-6">
+                      <PricingTitle
+                        text={getBookingTypeLabel(bookingType || "")}
+                      />
+                      <PricingDescription
+                        text={`NGN ${formatNumberWithCommas(
+                          getBookingTypePrice(bookingType, vehicle)
+                        )}/trip`}
+                      />
+                    </div>
+                  )}
+
+                  {bookingType === "AIRPORT_PICKUP" && (
+                    <div className="py-[5px] pr-4">
+                      <PricingTitle text="Airport Pickup Fee" />
+                      <PricingDescription
+                        text={`NGN ${formatNumberWithCommas(
+                          vehicle?.pricing?.airportPickupFee as number
+                        )}/pickup`}
+                      />
+                    </div>
+                  )}
+
+                  <div className="pl-6">
+                    <PricingTitle text="Extra Hours" />
+                    <PricingDescription
+                      text={`NGN ${formatNumberWithCommas(
+                        vehicle?.pricing?.extraHoursFee || 0
+                      )}/hr`}
+                    />
+                  </div>
                 </div>
 
-              </div>
-              <div className="py-[5px]">
-                <PricingTitle text="Trip Duration" />
-                <PricingDescription
-                  text={`Min: 1 day | Max: ${vehicle?.tripSettings?.maxTripDuration}`}
-                />
+                <div className="py-[5px]">
+                  <PricingTitle text="Trip Duration" />
+                  <PricingDescription
+                    text={`Min: 1 day | Max: ${vehicle?.tripSettings?.maxTripDuration}`}
+                  />
+                </div>
               </div>
 
               {vehicle?.pricing?.discounts &&
@@ -170,17 +223,16 @@ export default function VehicleSummary({
                     ))}
                   </div>
                 )}
-
-
             </div>
 
             <div>
               <h1 className="font-bold text-[17px]">Add Booking Details</h1>
               <p className="text-sm my-4">Trip per day</p>
 
-              {
-                trips.map((key, index) => {
-                  return <TripPerDaySelect key={key.id}
+              {trips.map((key, index) => {
+                return (
+                  <TripPerDaySelect
+                    key={key.id}
                     day={`${index + 1}`}
                     id={key.id}
                     vehicle={vehicle}
@@ -189,59 +241,62 @@ export default function VehicleSummary({
                     onChangeTrip={onChangeTrip}
                     isCollapsed={!openTripIds.has(key.id)}
                     toggleOpen={() => toggleOpen(key.id)}
+                    bookingTypeProps={bookingType}
                   />
-                })
-              }
+                );
+              })}
               <div className="text-center">
-                <button onClick={() => addTrip(`trip-${trips.length}`)} className="text-[#0673ff] mt-3 border-0 bg-white">+ Add Trip</button>
+                <button
+                  onClick={() => addTrip(`trip-${trips.length}`)}
+                  className="text-[#0673ff] mt-3 border-0 bg-white"
+                >
+                  + Add Trip
+                </button>
               </div>
             </div>
-            {
-              bookingPriceBreakdown && <BookingCostBreakdown bookingPriceBreakdown={bookingPriceBreakdown} vehicle={vehicle} trips={trips} />
-            }
+            {bookingPriceBreakdown && (
+              <BookingCostBreakdown
+                bookingPriceBreakdown={bookingPriceBreakdown}
+                vehicle={vehicle}
+                trips={trips}
+              />
+            )}
 
-
-            {user ? <Button
-              color="primary"
-              fullWidth
-              loading={loadingBooking}
-              disabled={
-                !isTripFormsComplete
-              }
-              onClick={handleNext}
-            >
-              Book Ride
-            </Button> : <BlurredDialog
-              open={openBookRideModal}
-              onOpenChange={handleOpenBookRideModal}
-              trigger={
-                <Button
-                  color="primary"
-                  fullWidth
-                  disabled={
-                    !isTripFormsComplete
-                  }
-                  loading={loadingBooking}
-                >
-                  Book Ride
-                </Button>
-              }
-              title={<p className="text-lg font-semibold">Book Ride</p>}
-              content={
-                <BookRideModal vehicleId={vehicle?.id || ""} />
-              }
-              width="max-w-[556px]"
-            />}
-
+            {user ? (
+              <Button
+                color="primary"
+                fullWidth
+                loading={loadingBooking}
+                disabled={!isTripFormsComplete}
+                onClick={handleNext}
+              >
+                Book Ride
+              </Button>
+            ) : (
+              <BlurredDialog
+                open={openBookRideModal}
+                onOpenChange={handleOpenBookRideModal}
+                trigger={
+                  <Button
+                    color="primary"
+                    fullWidth
+                    disabled={!isTripFormsComplete}
+                    loading={loadingBooking}
+                  >
+                    Book Ride
+                  </Button>
+                }
+                title={<p className="text-lg font-semibold">Book Ride</p>}
+                content={<BookRideModal vehicleId={vehicle?.id || ""} />}
+                width="max-w-[556px]"
+              />
+            )}
           </div>
-
         </div>
       </div>
-
     </VehicleDetails>
   );
 }
-
 
 const PricingTitle = ({
   text,
@@ -267,14 +322,10 @@ const PricingDescription = ({
   </p>
 );
 
-
 const BookRideModal = ({ vehicleId }: { vehicleId: string }) => {
   return (
     <div className="space-y-4">
-      <Link
-        href={`/vehicle/booking/${vehicleId}`}
-        className="block"
-      >
+      <Link href={`/vehicle/booking/${vehicleId}`} className="block">
         <Button className="!bg-grey-90 !text-grey-700" fullWidth>
           Continue as guest
         </Button>
@@ -287,4 +338,3 @@ const BookRideModal = ({ vehicleId }: { vehicleId: string }) => {
     </div>
   );
 };
-

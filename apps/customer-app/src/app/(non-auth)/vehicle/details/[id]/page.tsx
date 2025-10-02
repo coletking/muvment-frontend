@@ -5,7 +5,7 @@ import VehicleDetails from "@/components/VehicleBooking/VehicleSummary";
 import useFetchVehicleById from "@/components/VehicleBooking/hooks/useFetchVehicleById";
 import Icons from "@repo/ui/icons";
 import { FullPageSpinner } from "@repo/ui/spinner";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 
 export default function VehicleDetailsPage({
@@ -14,15 +14,14 @@ export default function VehicleDetailsPage({
   params: { id: string };
 }) {
   const router = useRouter();
-
+  const newParams = useSearchParams();
+  const bookingType = newParams.get("bookingType");
   const { vehicle, perks, vehicleDetails, vehicleImages, isError, isLoading } =
     useFetchVehicleById({
       id: params?.id,
     });
 
-  useEffect(() => {
-    console.log("vehicle", vehicle);
-  }, [vehicle]);
+  useEffect(() => {}, [vehicle]);
 
   useEffect(() => {
     if (!params.id) {
@@ -54,6 +53,7 @@ export default function VehicleDetailsPage({
           perks={perks}
           vehicleDetails={vehicleDetails}
           vehicleImages={vehicleImages}
+          bookingType={bookingType ?? undefined}
         />
       </div>
     </main>

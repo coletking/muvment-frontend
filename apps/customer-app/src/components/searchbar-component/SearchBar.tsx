@@ -185,7 +185,7 @@ const BookingSearchBar = () => {
       longitude: longitude ? String(longitude) : "",
       fromDate: formatDate(fromDate),
       untilDate: formatDate(untilDate),
-     type,
+      type,
     };
 
     const queryParams = new URLSearchParams();
@@ -194,6 +194,7 @@ const BookingSearchBar = () => {
         queryParams.append(key, value);
       }
     });
+    // console.log(queryParams.toString());
     router.push(`/explore/results?${queryParams.toString()}`);
   };
 
@@ -204,8 +205,6 @@ const BookingSearchBar = () => {
   const inputDisplayClasses =
     "w-full text-left bg-transparent border-none focus:ring-0 p-0 font-semibold text-[#98A2B3] placeholder-gray-500 text-xs sm:text-sm cursor-pointer";
   const columnPadding = "p-4 lg:py-2 lg:px-5 border-[#98A2B3]";
- 
-
 
   const getFilteredCategories = (type: string) => {
     const hourlyElectricOnly = ["AN_HOUR", "THREE_HOURS", "SIX_HOURS"];
