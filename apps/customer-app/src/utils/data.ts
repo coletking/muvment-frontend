@@ -120,6 +120,7 @@ export const bookingTypeOptions = [
   "THREE_HOURS",
   "SIX_HOURS",
   "TWELVE_HOURS",
+  "TWENTY_FOUR_HOURS",
   "AIRPORT_PICKUP",
 ];
 

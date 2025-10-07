@@ -101,7 +101,6 @@ const TripPerDaySelect = ({
   };
 
   const onChange = (key: string, value: string) => {
-    console.log({ key, value });
     const trips: TripDetails[] = JSON.parse(
       sessionStorage.getItem("trips") || "[]"
     );
@@ -168,6 +167,7 @@ const TripPerDaySelect = ({
     const advanceNoticeDays = parseInt(
       vehicle?.tripSettings?.advanceNotice || "0"
     );
+
     const maxDate = new Date();
     maxDate.setDate(maxDate.getDate() + advanceNoticeDays);
 

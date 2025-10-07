@@ -44,6 +44,7 @@ const CustomDropdown: FC<CustomDropdownProps> = ({
       THREE_HOURS: "3 Hours",
       SIX_HOURS: "6 Hours",
       TWELVE_HOURS: "12 Hours",
+      TWENTY_FOUR_HOURS: "24 Hours",
       AIRPORT_PICKUP: "Airport Pickup",
       SedanElectric: "Sedan (Electric)",
       SUVElectric: "SUV (Electric)",
@@ -149,6 +150,7 @@ const SearchBarContent = () => {
     "THREE_HOURS",
     "SIX_HOURS",
     "TWELVE_HOURS",
+    "TWENTY_FOUR_HOURS",
     "AIRPORT_PICKUP",
   ];
   const allCategoryOptions = [

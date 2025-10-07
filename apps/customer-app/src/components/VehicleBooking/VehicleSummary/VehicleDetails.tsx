@@ -58,7 +58,6 @@ export default function VehicleDetails({
     pageLimit,
   });
 
-  console.log({ vehicle });
   const {
     isVehicleFavorited,
     toggleFavorite,

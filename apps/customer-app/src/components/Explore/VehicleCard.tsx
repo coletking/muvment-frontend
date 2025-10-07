@@ -260,7 +260,7 @@ const ExploreVehicleCard = ({
                   )}
 
                   {bookingType === "AIRPORT_PICKUP" && airportPickupFee && (
-                    <div className={isDisplayList ? "pl-2 sm:pl-4" : ""}>
+                    <div className={isDisplayList ? "" : ""}>
                       {isDisplayList && (
                         <p className="text-xs sm:text-sm lg:text-base text-grey-500 font-medium">
                           Airport Pickup
